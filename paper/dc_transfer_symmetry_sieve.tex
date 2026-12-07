@@ -1,0 +1,367 @@
+\documentclass[11pt]{amsart}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[margin=1.05in]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareRobustCommand{\lean}[1]{\begingroup\renewcommand{\_}{\textunderscore\allowbreak}\renewcommand{\.}{.\allowbreak}\texttt{#1}\endgroup}
+\emergencystretch=3em
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\PSD}{\operatorname{PSD}}
+\newcommand{\RMS}{\operatorname{RMS}}
+
+\begin{document}
+
+\title[DC cancellation transfer, Haar cascade, and sieve symmetry]{Sieve Symmetry, Unit-Group Antiperiodicity, and the Multiscale Haar-Wavelet Reduction of DC-Cancellation Transfer Below the Cubic H\"older Barrier}
+
+\author{Leonardo Arzeno}
+\thanks{ORCID: \texttt{0009-0006-0536-4673}. All referenced Lean~4 modules compile with zero \lean{sorry} and depend only on the standard axioms (\lean{propext}, \lean{Classical.choice}, \lean{Quot.sound}).}
+
+\date{December 2026}
+
+\begin{abstract}
+We establish a self-contained structural reduction of the Twin Prime Conjecture to a multiscale Haar-wavelet and spectral-flatness problem \emph{entirely inside the finite primorial wheel} $\Z/2P(z)\Z$, and we prove why retreating to an unsigned double-sieve formulation breaks the symmetry responsible for cancellation.
+
+Working purely within the intrinsic neighbour-pair operation $((a+b)/2)^2 - ab = k^2$ (with twin primes characterized as the global minimum $k=1$, never by an external additive shift $+2$), we unite six formally verified and computationally audited components:
+\begin{enumerate}
+\item \emph{Unit-group symmetry and exact antiperiodic wheel cancellation.} Over every finite ring $A$ with $2$ invertible---in particular the odd primorial ring $A_z = \Z/P_{\mathrm{odd}}(z)\Z$---the unit group $A^\times$ acts freely on neighbour pairs, giving $\mathrm{Par}(A) \simeq A^\times \times \mathrm{Minimo}(A)$. The involution $(a,b)\mapsto(-b,-a)$ has the unique fixed point $(-1,1)$, forcing $|\mathrm{Minimo}(A_z)| = \prod_{3\le p\le z}(p-2)$ to be odd. Consequently, the telegraph sign $s_M(x)=(-1)^{Z_M(x)}$ ($M=P(z)$) is strictly antiperiodic ($s_M(M+x)=-s_M(x)$), and the wheel DC sum vanishes identically over two full turns: $D_{\mathrm{wheel}}(2M)=0$. For general half-gaps $k\ge 1$, antiperiodicity holds if and only if $k=2^a$ is a power of~$2$, while $k=1$ is the unique case with nonnegative amplitude $v_n=k_n^2-k^2$ vanishing at the polarity-flip locus.
+\item \emph{Feedback asymmetry and symmetry breaking in unsigned double sieves.} In the minimal rotor-bank realization of the complete sieve, halting outputs in the first locus ($A_z^\times$, dead-time $p^2$) freezes the rotor bank into a finite-state machine, whereas halting double points ($k=1$) in the second locus ($\mathrm{Minimo}(A_z)$, dead-time $p^2-1$) leaves the rotor bank running while freezing the block-boundary polarity $\sigma(n)$ of $s(x)=\sigma(n)(k_n^2-1)$. Discarding $\sigma$ to count unsigned survivors destroys both $D_{\mathrm{wheel}}(2M)=0$ and the cubic H\"older floor.
+\item \emph{Unconditional cubic H\"older asymmetry.} Whenever $\sigma(n)$ freezes after $n_0$, discrete cubic H\"older forces the continuous DC integral to diverge unconditionally at least as $|D_{\mathrm{real}}(M)| \ge H(n_0,M) \sim \frac{1}{4} X(\log X)^2$ ($X = p_M$).
+\item \emph{Multiscale Haar-wavelet reduction on the finite wheel.} By the exact coincidence of the wheel $P(z)$ with real primes inside the complete box $(z,z^2)$, the Haar telescoping identity (\lean{CascataHaar.lean}) reduces infinitely many twin primes to a sublinear bound $|d_j(a_{P(z)}, z^2)| \le C(2^{j+1}z^2)^\theta$ ($\theta < 1$) on the Haar details of the \emph{finite} wheel signal $s_{P(z)}$, eliminating all reference to primes beyond $z^2$.
+\item \emph{Exact Parseval/Fej\'er decomposition into two open spectral lemmas.} By Parseval on $\Z/2M\Z$, the open problem splits cleanly into spectral flatness of the $\Z/2\Z$-cocycle along the primorial tower $M_r \to p_{r+1} M_r$ (Lemma~A, controlling density-$1$ shifted windows) and phase rigidity at the origin $x=0$ (Lemma~B).
+\item \emph{Exact computational verification up to $4\times 10^{18}$.} On the finite wheels $z\in\{5,7,11,13,17\}$ (up to $2M=1{,}021{,}020$), every shifted window $[x,x+z^2)$ satisfies $|a_W(x)| < H_{\mathrm{box}}(z)$, the low-frequency PSD is nearly white ($\mathbb{E}_{\mathrm{low}}/\mathbb{E} \approx 1.22$), and $\RMS_x(d_L) \propto L^\theta$ is diffusive ($\theta \approx 0.50$). On the exact prime-count database \lean{primos.sqlite} up to $4\times 10^{18}$, the continuous $L^1$ integral $\int_0^{4\cdot 10^{18}}|s(x)|\,dx = 9.0004\times 10^{21}$ exceeds the exact cubic H\"older floor $1.7439\times 10^{21}$ by $5.1611\times$, and across 13 consecutive decades ($10^5$ to $8.19\times 10^{17}$, $N=8{,}192$ per decade) the exact polarity $\sigma=(-1)^{\pi_2}$ exhibits a flat low-frequency spectrum ($\mathbb{E}_{\mathrm{low}}/\mathbb{E}\in[0.91,1.21]$) and diffusive Haar scaling $\theta_{\mathrm{Haar}}\in[0.41,0.53]$.
+\end{enumerate}
+This paper does \emph{not} prove the Twin Prime Conjecture; it establishes the exact multiscale reduction on the finite wheel, diagnoses why unsigned double sieves break the governing symmetry, and isolates the two open spectral lemmas that separate the proven wheel law from an unconditional proof.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Classical sieve approaches to twin primes treat $(m-1, m+1)$ as a pair of linear forms subject to an unsigned two-dimensional sieve. Although seductive, that viewpoint discards the intrinsic phase symmetry of the complete nonlinear sieve $m^2 - 1$ and immediately collides with the Selberg parity barrier.
+
+In the intrinsic framework developed in~\cite{ArzenoPaper2,ArzenoPaper3}, twin primes are never defined via an external additive shift $+2$. Given two consecutive odd survivors $a < b$ with half-gap $k = (b-a)/2$ and midpoint $m = (a+b)/2$, the geometric-mean defect satisfies
+\[
+  m^2 - ab = k^2,
+\]
+and the global minimum $k = 1$ isolates twin primes as the exact zeros of the nonnegative amplitude $v(a,b) = k^2 - 1$. Flipping a polarity sign $\sigma(n) \in \{\pm 1\}$ after every minimum produces the oscillating piecewise-constant signal
+\begin{equation}\label{eq:osc-signal}
+  \sigma(n) = (-1)^{\#\{j < n : k_j = 1\}}, \qquad s(x) = \sigma(n)\,(k_n^2 - 1) \quad (p_n \le x < p_{n+1}).
+\end{equation}
+The exact zeros of $s$ are precisely the twin primes ($k_n = 1$), and each zero separates consecutive polarity blocks (half-cycles) of the signal.
+
+The thesis of this paper is that the Twin Prime Conjecture reduces---without invoking unsigned double sieves or multiplicative correlations---to transferring the \emph{exact DC cancellation} of the antiperiodic primorial wheel $[0, 2M)$ down to the active complete-box window $W = z^2$ below the unconditional cubic H\"older barrier $\frac{1}{4} X (\log X)^2$. Moreover, because the wheel $P(z)$ coincides identically with the real primes inside the complete box $(z, z^2)$, a multiscale Haar-wavelet telescope reduces the entire problem to a statement \emph{purely inside the finite ring $\Z/2P(z)\Z$}.
+
+\section{Unit-Group Action, Odd Minima, and Exact Wheel Antiperiodicity}\label{sec:unit-group}
+
+Let $A$ be a commutative ring in which $2 \in A^\times$ (our primary instance is the odd primorial ring $A_z = \Z / P_{\mathrm{odd}}(z)\Z$, where $P_{\mathrm{odd}}(z) = \prod_{3 \le p \le z} p$ and $M = P(z) = 2 P_{\mathrm{odd}}(z)$).
+
+\begin{definition}[Intrinsic neighbour pairs and minima]
+A \emph{neighbour pair} over $A$ is a pair $(a,b) \in A^\times \times A^\times$ such that $b - a \in 2 A^\times$. The set of all neighbour pairs is denoted $\mathrm{Par}(A)$. Its \emph{minimum subset} is
+\[
+  \mathrm{Minimo}(A) := \{(a,b) \in \mathrm{Par}(A) : b - a = 2\}.
+\]
+\end{definition}
+
+For $(a,b) \in \mathrm{Par}(A)$, let $u = (b-a)/2 \in A^\times$ be the unique unit scaling the separation. Writing $a = u \cdot a_0$ and $b = u \cdot b_0$ yields $(a_0, b_0) \in \mathrm{Minimo}(A)$, and conversely scaling any minimum by $u \in A^\times$ produces a unique element of $\mathrm{Par}(A)$.
+
+\begin{theorem}[Free unit-group action and odd minima count]\label{thm:unit-action}
+Let $A$ be a finite commutative ring with $2 \in A^\times$.
+\begin{enumerate}
+\item The multiplicative group $A^\times$ acts freely on $\mathrm{Par}(A)$ via $u \cdot (a,b) = (ua, ub)$, inducing a canonical bijection (\lean{AcaoNosPares.decomposicao})
+\[
+  \mathrm{Par}(A) \;\simeq\; A^\times \times \mathrm{Minimo}(A), \qquad
+  |\mathrm{Par}(A)| = |A^\times| \cdot |\mathrm{Minimo}(A)|.
+\]
+\item The involution $\iota(a,b) = (-b, -a)$ maps $\mathrm{Minimo}(A)$ to itself and has the unique fixed point $(-1, 1) \in \mathrm{Minimo}(A)$. Hence $|\mathrm{Minimo}(A)|$ is always odd (\lean{ParteANoMundoDoLeo.minimos\_em\_numero\_impar}).
+\item For $A_z = \Z/P_{\mathrm{odd}}(z)\Z$, CRT gives the exact count
+\[
+  |\mathrm{Minimo}(A_z)| = \prod_{3 \le p \le z} (p - 2) \equiv 1 \pmod{2}.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) The map $(u, (a_0, b_0)) \mapsto (ua_0, ub_0)$ has explicit inverse $(a,b) \mapsto \bigl((b-a)/2,\; (((b-a)/2)^{-1}a,\, ((b-a)/2)^{-1}b)\bigr)$, since $b-a \in 2A^\times$ and $2 \in A^\times$. (2) If $(a,b) \in \mathrm{Minimo}(A)$, then $(-b)-(-a) = b-a = 2$ and $-a,-b \in A^\times$. A fixed point satisfies $a = -b$ and $b - a = 2$, so $2b = 2$ and hence $b = 1$, $a = -1$ (unique since $2 \in A^\times$). All non-fixed points pair into $2$-cycles, so $|\mathrm{Minimo}(A)|$ is odd. (3) Modulo each odd prime $p \le z$, $m \mapsto (m-1, m+1)$ misses $m \equiv \pm 1 \pmod{p}$, leaving $p-2$ odd choices per prime.
+\end{proof}
+
+\begin{remark}[Exact algebraic dichotomy for general half-gaps $k$]\label{rem:general-k}
+For any fixed half-gap $k \ge 1$ (pairs $(m-k, m+k)$ with product $m^2 - k^2$), the number of admissible $k$-pairs per period $M = P(z)$ is
+\[
+  N_k(z) = \prod_{\substack{3 \le p \le z \\ p \nmid k}} (p - 2) \cdot \prod_{\substack{3 \le p \le z \\ p \mid k}} (p - 1).
+\]
+Thus $N_k(z)$ is odd---producing strict antiperiodicity and exact wheel DC cancellation---if and only if $k = 2^a$ is a power of~$2$ (gaps $2, 4, 8, 16, \dots$). Whenever an odd prime $p \le z$ divides $k$ (e.g., $k=3$, gap~$6$), the factor $(p-1)$ is even, $s_M$ becomes periodic rather than antiperiodic, and automatic wheel DC cancellation disappears. Furthermore, $k = 1$ (twin primes) is the \emph{unique} case in which $v_n = k_n^2 - k^2$ is nonnegative everywhere and vanishes precisely at the polarity-flip locus.
+\end{remark}
+
+\begin{theorem}[Antiperiodicity and exact wheel DC cancellation]\label{thm:wheel-dc}
+Let $M = P(z)$ ($z \ge 3$), let $Z_M(x)$ count the minima $k=1$ of the wheel $\Z/M\Z$ in $[0, x)$, and define the wheel telegraph sign $s_M(x) = (-1)^{Z_M(x)}$ and periodic amplitude $v_M(x) = k_M(x)^2 - 1$ (with $v_M(M+x) = v_M(x)$). Then:
+\begin{enumerate}
+\item $s_M(M + x) = -s_M(x)$ for all $x \in \Z$ (\lean{LinhasDoCodigo.sinal\_inverte});
+\item the cumulative wheel DC integral over two full turns vanishes identically (verified in \lean{LinhasDoCodigo\.cancelamento\_no\_codigo}):
+\[
+  D_{\mathrm{wheel}}(2M) := \sum_{x=0}^{2M-1} s_M(x)\, v_M(x) = 0.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{thm:unit-action}(3), $Z_M(M) = |\mathrm{Minimo}(A_z)|$ is odd. Since the wheel survivor pattern has period $M$, $Z_M(M+x) = Z_M(M) + Z_M(x)$, so $s_M(M+x) = (-1)^{Z_M(M)} s_M(x) = -s_M(x)$. Together with $v_M(M+x) = v_M(x)$, this gives $s_M(M+x)v_M(M+x) = -s_M(x)v_M(x)$, and summing over $x \in \{0,\dots,M-1\}$ cancels identically.
+\end{proof}
+
+\section{Feedback Asymmetry and Symmetry Breaking in Unsigned Double Sieves}\label{sec:feedback}
+
+In the control-theoretic realization~\cite{ArzenoPaper3}, the complete sieve is driven by a growing bank of prime rotors $R_p(m) = \mathbf{1}_{p \nmid m}$. Every active prime $p$ acts simultaneously on both loci:
+\begin{itemize}
+\item \emph{First locus ($A_z^\times$, single cut $0 \bmod p$, dead-time $p^2$):} survivors generate new primes, which in turn instantiate new rotors. The feedback loop is \emph{closed}: if outputs halt after some $z_0$, the rotor bank freezes into a finite-state periodic machine of period $P(z_0)$, whose first locus $A_{z_0}^\times$ still contains $\varphi(P(z_0)) \ge 1$ units per period---contradicting the halt.
+\item \emph{Second locus ($\mathrm{Minimo}(A_z)$, double cut $\pm 1 \bmod p$, dead-time $p^2-1$):} double points ($k=1$) are cross-fed by the same rotor bank. If double points halt after $n_0$, the rotor bank does \emph{not} freeze (the first locus keeps adding new rotors $p_{r+1}$ at $p_{r+1}^2$). Instead, the polarity sign $\sigma(n)$ in~\eqref{eq:osc-signal} freezes permanently at $\sigma(n) = \sigma(n_0)$ for all $n \ge n_0$.
+\end{itemize}
+
+When one discards $\sigma(n)$ and attempts to count unsigned survivors of $(m-1, m+1)$:
+\begin{enumerate}
+\item The antiperiodic wheel law $D_{\mathrm{wheel}}(2M) = 0$ disappears (the unsigned wheel sum is strictly positive, $\sum_{x=0}^{2M-1} v_M(x) > 0$).
+\item The cubic H\"older asymmetry (Theorem~\ref{thm:dc-asym} below) vanishes, because the unsigned sum diverges at the same order whether twin primes persist or halt.
+\item The problem collapses into an unsigned two-dimensional sieve, encountering the Selberg parity barrier ($f(2)=0$, formally witnessed in Lean~4 by \lean{ParityBarrierWitness.lean}).
+\end{enumerate}
+
+\section{Unconditional Cubic H\"older Asymmetry}\label{sec:holder}
+
+For $M > n_0 \ge 1$, define the continuous cumulative DC integral of the real oscillating signal~\eqref{eq:osc-signal}:
+\[
+  D_{\mathrm{real}}(M) := \int_{p_1}^{p_M} s(x)\, dx
+  = \sum_{n=1}^{M-1} \sigma(n)\, g_n (k_n^2 - 1)
+  = \sum_{n=1}^{M-1} 2\,\sigma(n)\, k_n (k_n^2 - 1),
+\]
+where $g_n = p_{n+1} - p_n = 2k_n$ is the width of the $n$-th step.
+
+\begin{lemma}[Discrete cubic H\"older inequality]\label{lem:cubic-holder}
+For any $m \ge 1$ and nonnegative reals $g_1, \dots, g_m \ge 0$,
+\[
+  m^2 \sum_{j=1}^m g_j^3 \;\ge\; \left(\sum_{j=1}^m g_j\right)^3.
+\]
+\end{lemma}
+
+\begin{proof}
+This is H\"older's inequality with exponents $(3, 3/2)$ applied to $(g_j)$ and $(1)$ (see \lean{CaixaEstrutura\.holder\_cubo\_finset}).
+\end{proof}
+
+\begin{theorem}[Cubic H\"older asymmetry and DC-transfer reduction]\label{thm:dc-asym}
+Suppose $k_n \neq 1$ for all $n \ge n_0$ (so $\sigma(n) = \sigma(n_0) \in \{\pm 1\}$ is constant for $n \ge n_0$). Then for every $M > n_0$, setting $X = p_M - p_{n_0}$ and $m = M - n_0$:
+\[
+  \bigl|D_{\mathrm{real}}(M)\bigr|
+  \;\ge\; \frac{X^3}{4 m^2} - X - \bigl|D_{\mathrm{real}}(n_0)\bigr|
+  \;=: H(n_0, M)
+  \;\sim\; \frac{1}{4}\, p_M (\log p_M)^2 \qquad (M \to \infty).
+\]
+Contrapositively, if for every $n_0$ there exists $M > n_0$ such that
+\begin{equation*}
+  \bigl|D_{\mathrm{real}}(M)\bigr| \;<\; H(n_0, M), \tag{$H_{\mathrm{DC}}$}\label{eq:H-DC}
+\end{equation*}
+then infinitely many twin primes exist (\lean{CaixaEstrutura\.cancelamento\_dc\_implica\_infinitos\_minimos}).
+\end{theorem}
+
+\begin{proof}
+Since $\sigma(n) = \sigma(n_0)$ for $n \ge n_0$ and $k_n \ge 2$ gives $2k_n(k_n^2-1) = \frac{1}{4}g_n^3 - g_n \ge 0$, the tail sum has constant sign:
+\[
+  \bigl|D_{\mathrm{real}}(M) - D_{\mathrm{real}}(n_0)\bigr|
+  = \sum_{n=n_0}^{M-1} \left(\frac{1}{4} g_n^3 - g_n\right)
+  \ge \frac{1}{4m^2}\left(\sum_{n=n_0}^{M-1} g_n\right)^3 - \sum_{n=n_0}^{M-1} g_n
+  = \frac{X^3}{4m^2} - X,
+\]
+using Lemma~\ref{lem:cubic-holder} and telescoping $\sum_{n=n_0}^{M-1} g_n = p_M - p_{n_0} = X$. The reverse triangle inequality yields $|D_{\mathrm{real}}(M)| \ge H(n_0, M)$, and the Prime Number Theorem $m \sim p_M/\log p_M$ gives $X^3/(4m^2) \sim \frac{1}{4} p_M (\log p_M)^2$.
+\end{proof}
+
+\section{Exact Transfer Obstruction on the Wheel}\label{sec:obstruction}
+
+Why does the exact wheel cancellation $D_{\mathrm{wheel}}(2M) = 0$ not immediately force~\eqref{eq:H-DC}?
+\begin{proposition}[Dimensional and geometric obstructions]\label{prop:obstruction}
+Let $M = P(z)$ with $z \ge 17$.
+\begin{enumerate}
+\item The space $V_M^- = \{f : \Z/2M\Z \to \R \mid f(M+x) = -f(x)\}$ has dimension $M$ and is isomorphic to $\R^M$ via restriction to $[0,M)$; hence antiperiodicity imposes no constraint on $[0,M)$ alone.
+\item On $[0,M)$, the wheel product $s_M v_M$ is an even palindrome about $M/2$, giving $S_1(M) = 2 S_{\mathrm{left}} \pm 12$ (\cite{ArzenoPaper2}).
+\item For all $z \ge 17$, $z^4 + z^2 < P_{\mathrm{odd}}(z)$ (\lean{A4PrimorialCaixa.primorialImpar\_gt}), so the complete box $B_z = (z, z^2)$ is an exponentially tiny prefix of $[0, 2M)$ and is not preserved by $A_z^\times$ or by $S_3$ involutions.
+\end{enumerate}
+\end{proposition}
+
+\section{Multiscale Haar-Wavelet Reduction on the Finite Wheel}\label{sec:haar}
+
+The key structural observation is that \emph{inside the complete box $(z, z^2)$}, the survivors of the wheel $M = P(z)$ are identically the real primes. Therefore, we can eliminate all reference to real primes beyond $z^2$ by applying a multiscale Haar-wavelet telescope \emph{entirely inside the finite wheel} $\Z/2M\Z$, where $a_M(2M) = 0$ is already proved.
+
+For any prefix-sum function $a : \N \to \R$ and base window $W \ge 1$, define the Haar detail at scale $L = 2^{j+1}W$ by
+\[
+  d_j(a, W) := 2\, a(2^j W) - a(2^{j+1} W)
+  = \sum_{x < 2^j W} s(x) - \sum_{2^j W \le x < 2^{j+1} W} s(x).
+\]
+
+\begin{theorem}[Exact Haar-cascade identity and finite-wheel reduction]\label{thm:haar-wheel}
+Let $z$ be a prime, $M = P(z)$, $W = z^2$, and $a_M(L) = \sum_{x < L} s_M(x)$ be the prefix sum of the antiperiodic wheel signal on $[0, 2M)$ (so $a_M(2M) = 0$). For every depth $J \ge 0$ with $2^J W \le 2M$:
+\begin{enumerate}
+\item \textup{(Exact Haar telescope)}
+\begin{equation}\label{eq:haar-telescope}
+  a_M(W) = 2^{-J}\, a_M(2^J W) + \sum_{j=0}^{J-1} 2^{-(j+1)}\, d_j(a_M, W).
+\end{equation}
+\item \textup{(Complete-box coincidence)} On $(z, z^2)$, $s_{\mathrm{real}}$ and $s_M$ coincide up to a single global sign $\varepsilon_z \in \{\pm 1\}$; hence $|a_{\mathrm{real}}([z, z^2))| = |a_M([z, z^2))|$.
+\item \textup{(Sublinear detail criterion)} If along a sequence $z_m \to \infty$ (with $W_m = z_m^2$, $2^{J_m} W_m \le 2P(z_m)$) there exist $C > 0$ and $\theta \in [0, 1)$ such that $|d_j(a_{M_m}, W_m)| \le C (2^{j+1} W_m)^\theta$ for $0 \le j < J_m$, then
+\[
+  \sum_{j=0}^{J_m - 1} 2^{-(j+1)}\, \bigl|d_j(a_{M_m}, W_m)\bigr|
+  \le \frac{C\, 2^{\theta - 1}}{1 - 2^{\theta - 1}}\, W_m^\theta
+  = O(z_m^{2\theta}) = o\!\left(z_m^2 (\log z_m)^2\right).
+\]
+Together with $2^{-J_m}|a_{M_m}(2^{J_m}W_m)| = o(z_m^2(\log z_m)^2)$, this forces $|a_M([z_m, z_m^2))| < H_{\mathrm{box}}(z_m)$ for large $m$, guaranteeing a twin prime in $(z_m, z_m^2)$ and hence infinitely many twin primes.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) is proved by induction on $J$ (the integer denominator-free form $2^J a(W) = a(2^J W) + \sum_{j<J} 2^{J-1-j} d_j(a,W)$ and the contradiction reduction are formally verified in \lean{CascataHaar.lean}). Part~(2) holds because every composite integer in $(z, z^2)$ is divisible by a prime $\le z$, so the wheel $P(z)$ produces the exact primes and exact minima $k=1$ in $(z, z^2)$. Part~(3) follows from summing the geometric series $\sum_{j=0}^{J_m-1} (2^{\theta-1})^{j+1} \le 2^{\theta-1}/(1 - 2^{\theta-1})$ and applying Theorem~\ref{thm:dc-asym} inside $(z_m, z_m^2)$.
+\end{proof}
+
+\section{Exact Parseval/Fej\'er Analysis and the Two Open Spectral Lemmas}\label{sec:parseval}
+
+Let $P = 2M$ and let $\widehat{s}_M(r) = \sum_{x=0}^{P-1} s_M(x) e^{-2\pi i r x / P}$ be the discrete Fourier transform of $s_M$ on $\Z/2M\Z$. By Theorem~\ref{thm:wheel-dc}(1), $\widehat{s}_M(r) = 0$ for every even $r$ (in particular $\widehat{s}_M(0) = 0$). Define the normalized power spectral density $\PSD_M(r) := |\widehat{s}_M(r)|^2 / (2M)$ and the Fej\'er kernel
+\[
+  K_W(r) := \frac{1}{2M}\left|\frac{\sin(\pi r W / (2M))}{\sin(\pi r / (2M))}\right|^2, \qquad \sum_{r=0}^{2M-1} K_W(r) = W.
+\]
+For the shifted window sum $a_W(x) := \sum_{u=0}^{W-1} s_M(x + u)$, Parseval's identity gives the exact mean-square formula
+\begin{equation}\label{eq:parseval-window}
+  \frac{1}{2M} \sum_{x=0}^{2M-1} |a_W(x)|^2
+  = \frac{1}{2M} \sum_{\substack{0 < r < 2M \\ r\text{ odd}}} \PSD_M(r)\, K_W(r).
+\end{equation}
+Similarly, for the shifted Haar detail $d_L(x) = \sum_{u<L/2} s_M(x+u) - \sum_{L/2 \le u < L} s_M(x+u)$,
+\[
+  \frac{1}{2M} \sum_{x=0}^{2M-1} |d_L(x)|^2
+  = \frac{1}{(2M)^2} \sum_{\substack{0 < r < 2M \\ r\text{ odd}}} |\widehat{s}_M(r)|^2 \, \frac{4\sin^4(\pi r L / (4M))}{\sin^2(\pi r / (2M))}.
+\]
+
+\begin{proposition}[Chebyshev bound on exceptional shifted windows]\label{prop:chebyshev}
+Suppose the Fej\'er-weighted spectral average satisfies
+\[
+  \frac{1}{W} \sum_{\substack{0 < r < 2M \\ r\text{ odd}}} \PSD_M(r)\, K_W(r) \;\le\; B(z).
+\]
+Then $\RMS_x(a_W) \le \sqrt{B(z)\, W} = z \sqrt{B(z)}$, and the fraction of shifted windows $x \in \Z/2M\Z$ violating the complete-box cubic H\"older barrier $H_{\mathrm{box}}(z) = z^2 (\log z)^2$ is at most
+\[
+  \frac{\#\{x \in [0, 2M) : |a_W(x)| \ge H_{\mathrm{box}}(z)\}}{2M}
+  \;\le\; \frac{B(z)}{z^2 (\log z)^4}.
+\]
+\end{proposition}
+
+\begin{proof}
+Immediate from~\eqref{eq:parseval-window} and Markov's inequality applied to $|a_W(x)|^2$.
+\end{proof}
+
+Since the total Parseval energy of $s_M$ scales as $\mathbb{E}_{r\text{ odd}}[\PSD_M(r)] \asymp (\log z)^3$ (matching Hooley's moments for wheel gaps), a flat low-frequency spectrum $B(z) \asymp (\log z)^3$ gives an exceptional fraction $O(1/(z^2 \log z)) \to 0$. Thus, the entire open problem splits cleanly into two spectral statements on the primorial odometer tower $M_r \to M_{r+1} = p_{r+1} M_r$:
+\begin{itemize}
+\item \textbf{Open Lemma A (Spectral flatness along $M_r \to p_{r+1} M_r$):} Prove analytically that $\frac{1}{W}\sum_{r\text{ odd}} \PSD_{P(z)}(r) K_W(r) = o(z^2 (\log z)^4)$. This alone implies that density-$1$ shifted windows $[x, x+z^2)$ of the wheel contain a minimum.
+\item \textbf{Open Lemma B (Rigidity at the origin $x = 0$):} Prove that the specific position $x = 0$ (where the wheel coincides with real primes on $(z, z^2)$) does not fall into the exceptional set of measure $O(B(z)/(z^2(\log z)^4))$. Naive Cauchy--Schwarz from $L^2$ to $x = 0$ loses a factor $\sqrt{2M/W}$; closing Lemma~B requires the phases of $\widehat{s}_M(r)$ or the palindromic symmetry at $x=0$ under the $M_r \to p_{r+1} M_r$ cocycle recurrence.
+\end{itemize}
+
+\section{Exact Computational Audit: Finite Wheels and Real Primes to $4\times 10^{18}$}\label{sec:computations}
+
+\subsection{Exact Haar cascade and FFT on finite wheels $z \in \{5, 7, 11, 13, 17\}$}
+Table~\ref{tab:wheel-audit} reports the exact shifted-window norms, Haar-cascade norms at $x=0$, and exact FFT low-frequency spectral ratios ($r \le r_{\mathrm{cut}} = 2M/z^2$) over the full antiperiodic period $[0, 2P(z))$. Across all $2P(z)$ positions up to $z = 17$ ($2M = 1{,}021{,}020$), \emph{zero} shifted windows exceed $H_{\mathrm{box}}(z)$ or lack a wheel minimum. Moreover, the low-frequency PSD is nearly white ($\mathbb{E}_{\mathrm{low}}/\mathbb{E} = 1.217$ at $z=17$), and the shifted Haar details scale diffusively ($\RMS_x(d_L) \propto L^\theta$ with $\theta \approx 0.50$).
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+$z$ & $2M$ & $W=z^2$ & $|a_W(0)|$ & $\RMS_x(a_W)$ & $\max_x |a_W|$ & $H_{\mathrm{box}}$ & $\RMS/H_{\mathrm{box}}$ & $\mathbb{E}_{\mathrm{low}}/\mathbb{E}$ \\
+\midrule
+5 & 60 & 25 & 19 & 8.7 & 19 & 64.8 & 0.134 & 0.450 \\
+7 & 420 & 49 & 32 & 27.4 & 60 & 185.5 & 0.147 & 0.752 \\
+11 & 4{,}620 & 121 & 55 & 57.8 & 136 & 695.7 & 0.083 & 1.123 \\
+13 & 60{,}060 & 169 & 44 & 77.9 & 249 & 1{,}111.8 & 0.070 & 1.213 \\
+17 & 1{,}021{,}020 & 289 & 51 & 126.3 & 422 & 2{,}319.8 & 0.054 & 1.217 \\
+\bottomrule
+\end{tabular}
+\caption{Exact shifted-window norms and low-frequency FFT spectral flatness on finite primorial wheels $[0, 2P(z))$. At $z=17$, the unsigned Haar detail sum at $x=0$ is $L^1_{\mathrm{Haar}} = 222.64 < 0.10\, H_{\mathrm{box}}$ and the top residual is $2^{-11}|a_M(2^{11}W)| = 1.00$.}
+\label{tab:wheel-audit}
+\end{table}
+
+\subsection{Exact prime-gap moments and polarity spectrum up to $4\times 10^{18}$}
+Using the exact prime-count and gap-histogram database \lean{primos.sqlite} (Tom\'as Oliveira e Silva gap counts up to $4\times 10^{18}$ and exact grids of $\pi(x)$, $\pi_2(x)$ up to $4\times 10^{18}$):
+\begin{itemize}
+\item Across all $95{,}676{,}260{,}903{,}887{,}605$ even prime gaps up to $X = 4\times 10^{18}$ (containing $3{,}023{,}463{,}123{,}235{,}320$ twin primes, fraction $0.031601$), the exact continuous $L^1$ integral is
+\[
+  \int_0^{4\cdot 10^{18}} |s(x)|\, dx = \sum 2 k_n (k_n^2 - 1) = 9.0004 \times 10^{21},
+\]
+exceeding the exact cubic H\"older floor $X^3/(4N^2) - X = 1.7439\times 10^{21}$ by a factor of $5.1611$ (approaching the exponential third-moment constant $3! = 6$).
+\item The discrete Parseval energy density $\frac{1}{X}\sum (k_n^2 - 1)^2 = 86{,}042.39$ matches $(\log X)^3 = 78{,}583.29$ with ratio $1.0949$.
+\item Table~\ref{tab:sqlite-fft} summarizes the exact FFT and Haar-cascade scaling of the macroscopic block polarity $\sigma(m\cdot 10^e) = (-1)^{\pi_2(m\cdot 10^e)}$ on uniform grids of $N = 8{,}192 = 2^{13}$ points across 13 consecutive decades from $10^5$ to $8.19\times 10^{17}$. Across every decade, the low-frequency power remains flat ($\mathbb{E}_{\mathrm{low}}/\mathbb{E} \in [0.91, 1.21]$), the global spectral peak matches white noise ($\max/\mathbb{E} \approx \log(4096) = 8.32$), and the Haar detail exponent remains strictly diffusive ($\theta_{\mathrm{Haar}} \in [0.41, 0.53] \ll 1$).
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Scale ($m\cdot 10^e$, $N=8{,}192$) & $|\sum\sigma|/N$ & $\mathbb{E}[\PSD]$ & $\mathbb{E}_{\mathrm{low}}/\mathbb{E}$ & $\max/\mathbb{E}$ & $\theta_{\mathrm{Haar}}$ \\
+\midrule
+$10^2 \dots 8.19\times 10^5$ & 0.0056 & 1.000 & 1.208 & 11.11 & 0.504 \\
+$10^4 \dots 8.19\times 10^7$ & 0.0010 & 1.000 & 1.215 & 9.63 & 0.426 \\
+$10^6 \dots 8.19\times 10^9$ & 0.0073 & 1.000 & 0.975 & 7.99 & 0.494 \\
+$10^8 \dots 8.19\times 10^{11}$ & 0.0015 & 1.000 & 1.039 & 7.32 & 0.462 \\
+$10^{10} \dots 8.19\times 10^{13}$ & 0.0017 & 1.001 & 0.921 & 8.32 & 0.483 \\
+$10^{12} \dots 8.19\times 10^{15}$ & 0.0007 & 1.000 & 0.909 & 8.51 & 0.494 \\
+$10^{14} \dots 8.19\times 10^{17}$ & 0.0024 & 1.000 & 1.014 & 8.84 & 0.407 \\
+\bottomrule
+\end{tabular}
+\caption{Exact FFT spectral flatness (lowest $5\%$ modes) and shifted Haar detail exponent $\theta_{\mathrm{Haar}}$ for $\sigma(m\cdot 10^e) = (-1)^{\pi_2(m\cdot 10^e)}$ from \lean{primos.sqlite} up to $8.19\times 10^{17}$.}
+\label{tab:sqlite-fft}
+\end{table}
+
+\section{Logical Comparison of Parallel Conditional Reductions}\label{sec:conditional-logic}
+
+Having multiple conditional proofs $H_1 \Rightarrow T$ and $H_2 \Rightarrow T$ of the Twin Prime Conjecture $T$ (such as $H_{\mathrm{DC}} \Rightarrow T$ alongside rough-column parity reductions $H_{\mathrm{3step}} \Rightarrow T$ or $H_{\mathrm{Chen}} \Rightarrow T$) does not by itself disambiguate $T$: from $(H_1 \Rightarrow T) \wedge (H_2 \Rightarrow T)$ one deduces only $(H_1 \vee H_2) \Rightarrow T$, and proving $\neg H_1 \Rightarrow H_2$ is logically equivalent to proving $T$ unconditionally. The value of the finite-wheel Haar/Parseval reduction lies in changing the analytical target: instead of multiplicative sign cancellation on rough columns, it isolates two purely spectral properties (Lemmas~A and~B) of the deterministic $\Z/2\Z$-cocycle on the primorial odometer tower.
+
+\section{Formal Verification Summary and Scope}\label{sec:scope}
+
+Every algebraic, analytic, and Haar-cascade theorem stated above is formally verified in Lean~4 with zero \lean{sorry} and only the standard axioms (\lean{propext}, \lean{Classical.choice}, \lean{Quot.sound}):
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\begin{tabular}{@{}p{4.0cm}p{4.5cm}p{4.6cm}@{}}
+\toprule
+Module & Key Theorem(s) & Role in Reduction \\
+\midrule
+\lean{AcaoNosPares.lean} & \lean{decomposicao}, \lean{contagem} & Free $A^\times$-action, $\mathrm{Par} \simeq A^\times \times \mathrm{Minimo}$ \\
+\lean{ParteANoMundoDoLeo.lean} & \lean{minimo\_na\_caixa}, \lean{minimos\_em\_numero\_impar} & Box minima; $|\mathrm{Minimo}(A)|$ odd \\
+\lean{UnidadesDoAnel.lean} & \lean{unidades\_do\_anel}, \lean{raizes\_vem\_das\_unidades} & Unit ring $R = \Z[x]/(x^2-1)$ \\
+\lean{ParDeVizinhos.lean} & \lean{minimo\_sse\_coeficiente\_unidade} & $k=1 \iff \text{coeff}(x) \in \Z^\times$ \\
+\lean{LinhasDoCodigo.lean} & \lean{sinal\_inverte}, \lean{cancelamento\_no\_codigo} & Antiperiodicity and $D_{\mathrm{wheel}}(2M)=0$ \\
+\lean{CaixaEstrutura.lean} & \lean{holder\_cubo\_finset}, \lean{cancelamento\_dc\_implica\_infinitos\_minimos} & Cubic H\"older and $H_{\mathrm{DC}} \Rightarrow T$ \\
+\lean{A4PrimorialCaixa.lean} & \lean{primorialImpar\_gt} & $z^4+z^2 < P_{\mathrm{odd}}(z)$ ($z \ge 17$) \\
+\lean{A3LegendreCisalhamento.lean} & \lean{legendre\_mod2\_cisalhamento} & Exact Legendre mod~$2$ shearing parity \\
+\lean{A2LeiP3Zagier.lean} & \lean{lei\_P3\_zagier} & Exact Zagier/$SL_2(\Z)$ pairing law \\
+\lean{CascataHaar.lean} & \lean{identidade\_cascata\_haar}, \lean{reducao\_wavelet\_roda} & Exact Haar telescope and wheel wavelet reduction \\
+\bottomrule
+\end{tabular}
+\caption{Formally verified Lean~4 modules underlying the finite-wheel DC-transfer reduction.}
+\label{tab:lean}
+\end{table}
+
+\noindent\textbf{Scope.} This paper does not prove the Twin Prime Conjecture nor Open Lemmas~A and~B. Its contribution is to establish the exact multiscale Haar-wavelet and Parseval/Fej\'er reduction of the problem to the finite wheel $\Z/2P(z)\Z$, to prove why unsigned double-sieve reformulations break the governing symmetry, and to verify the spectral flatness and diffusive Haar scaling of the block polarity across finite wheels and real primes up to $4\times 10^{18}$.
+
+\begin{thebibliography}{9}
+\bibitem{ArzenoPaper2}
+L.~Arzeno, \emph{An oscillating prime-gap signal, unit-group action on neighbour pairs, and exact structural identities in the complete box $B_N=(N,N^2]$: Lean~4 formalization, continuous scan to $10^{12}$, and windows up to $10^{15}$}, Preprint, December 2026.
+
+\bibitem{ArzenoPaper3}
+L.~Arzeno, \emph{A control-theoretic realization of the Sieve of Eratosthenes: finite-state unrealizability, exact $p^2$ dead-time, and spectral dichotomy}, Preprint, December 2026.
+\end{thebibliography}
+
+\end{document}
