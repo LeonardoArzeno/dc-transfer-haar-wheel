@@ -36,3 +36,11 @@ Working strictly within the intrinsic neighbour-pair operation $((a+b)/2)^2 - ab
 
 - Manuscript (`paper/`): Creative Commons Attribution 4.0 International (CC BY 4.0).
 - Formalization (`lean/`): MIT License.
+
+## Zenodo records and commits
+
+Each Zenodo record below corresponds to the source state of the commit next to it.
+
+| Zenodo record | Commit |
+|---|---|
+| [10.5281/zenodo.24936649](https://doi.org/10.5281/zenodo.24936649) (preprint) | [`3dca0dcad8c5c2eeaefa57c6bcf1def6c29afa4c`](https://github.com/LeonardoArzeno/dc-transfer-haar-wheel/tree/3dca0dcad8c5c2eeaefa57c6bcf1def6c29afa4c) (tag `v1.0.0`) |
